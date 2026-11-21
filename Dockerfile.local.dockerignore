@@ -1,0 +1,4 @@
+**
+!Dockerfile.local
+!target/
+!target/BusinessTripSystem-0.0.1-SNAPSHOT.jar

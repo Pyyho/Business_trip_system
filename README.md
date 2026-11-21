@@ -29,7 +29,7 @@ Compose содержит ровно два сервиса: `db` и `app`. При
 Если сборка внутри Docker долго скачивает зависимости, можно использовать локальный Maven-кэш и уже имеющийся образ `businesstripsystem-app`:
 
 ```powershell
-$env:JAVA_HOME = 'C:\Users\user\.jdks\openjdk-21.0.2'
+$env:JAVA_HOME = 'C:\path\to\jdk-21'
 .\mvnw.cmd -o -DskipTests package
 docker compose -f compose.yaml -f compose.local.yaml build app
 docker compose up -d --no-build
@@ -107,13 +107,10 @@ Content-Type: application/json
 ## Проверка
 
 ```powershell
-$env:JAVA_HOME = 'C:\Users\user\.jdks\openjdk-21.0.2'
 .\mvnw.cmd clean verify
 ```
 
 Автотесты используют изолированную H2 в режиме PostgreSQL и откатывают изменения. Проверяются REST CRUD, ошибки параметров и DTO, отсутствующие связи, уникальность email и билета, переходы статусов, правила дочерних записей, OpenAPI, health и JPA-валидация.
-
-Перепроверено 20.11.2026: `clean verify` на JDK 21 и JDK 27 — 27 тестов успешно; те же 27 тестов на PostgreSQL 17.12 с Flyway и `ddl-auto=validate` — успешно. В том числе проверены ограничения переноса связанных записей, имена полей в ответах валидации и откат неудачного изменения дат в БД. Ранее также проверены healthcheck обоих контейнеров, каскадное удаление и сохранность данных при перезапуске. Повторная Docker-сборка после рефакторинга остановлена из-за затянувшегося скачивания пакетов; новый образ нужно собрать обычной командой запуска. Рабочие контейнеры пользователя при повторной проверке не изменялись.
 
 Проверка этих же тестов на отдельной PostgreSQL-базе (только на тестовой БД: `create-drop` здесь не используется):
 
@@ -121,8 +118,6 @@ $env:JAVA_HOME = 'C:\Users\user\.jdks\openjdk-21.0.2'
 $env:DB_PASSWORD = '<пароль тестовой БД>'
 .\mvnw.cmd test '-Dspring.datasource.url=jdbc:postgresql://localhost:15432/business_trips' '-Dspring.datasource.username=business_trips' "-Dspring.datasource.password=$env:DB_PASSWORD" '-Dspring.jpa.hibernate.ddl-auto=validate' '-Dspring.flyway.enabled=true'
 ```
-
-В `requests.http` подготовлен последовательный сценарий для HTTP Client IntelliJ: создаёт все пять сущностей, сохраняет ID в переменные, показывает ошибки и смену статусов. Запросы выполняются сверху вниз. Для проверки постоянства создайте запись, выполните `docker compose restart`, дождитесь healthy и повторите GET с тем же ID. Для защиты работы приложите реальные скриншоты HTTP Client и Database, ссылку на свой репозиторий и сведения об участниках.
 
 ## Соответствие практикам
 

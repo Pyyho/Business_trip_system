@@ -1,7 +1,7 @@
 # BusinessTripSystem — КР3
 
 REST backend управления командировками. Базовый пакет: `ru.mirea.businesstripsystem.businesstripsystem`.
-Spring Boot 4.1.2, Java 21, PostgreSQL 17, Spring Data JPA, Flyway, Jakarta Validation, OpenAPI. Порт 8081. Авторизация и JWT не используются.
+Spring Boot 4.1.2, Java 21, PostgreSQL 17, Spring Data JPA, Flyway и Jakarta Validation. Порт 8081. Авторизация и JWT не используются.
 
 ## Запуск двух контейнеров
 
@@ -14,9 +14,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Откройте [документацию API](http://localhost:8081/docs) в браузере. Swagger UI показывает операции по разделам, примеры запросов и коды ответов. Чтобы выполнить запрос, раскройте операцию и нажмите **Try it out → Execute**.
-
-Исходная спецификация OpenAPI доступна для импорта в [JSON](http://localhost:8081/v3/api-docs) и [YAML](http://localhost:8081/v3/api-docs.yaml). Для последовательной демонстрации также есть коллекция Postman.
+Для проверки API импортируйте [коллекцию Postman](postman/BusinessTripSystem.postman_collection.json).
 
 Health: http://localhost:8081/actuator/health
 
@@ -110,7 +108,7 @@ Content-Type: application/json
 .\mvnw.cmd clean verify
 ```
 
-Автотесты используют изолированную H2 в режиме PostgreSQL и откатывают изменения. Проверяются REST CRUD, ошибки параметров и DTO, отсутствующие связи, уникальность email и билета, переходы статусов, правила дочерних записей, OpenAPI, health и JPA-валидация.
+Автотесты используют изолированную H2 в режиме PostgreSQL и откатывают изменения. Проверяются REST CRUD, ошибки параметров и DTO, отсутствующие связи, уникальность email и билета, переходы статусов, правила дочерних записей, health и JPA-валидация.
 
 Проверка этих же тестов на отдельной PostgreSQL-базе (только на тестовой БД: `create-drop` здесь не используется):
 

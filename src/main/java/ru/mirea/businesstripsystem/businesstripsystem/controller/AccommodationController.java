@@ -4,11 +4,6 @@ import java.net.URI;
 import java.util.Comparator;
 import java.util.List;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -26,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ru.mirea.businesstripsystem.businesstripsystem.config.OpenApiConfig;
 import ru.mirea.businesstripsystem.businesstripsystem.dto.AccommodationRequest;
 import ru.mirea.businesstripsystem.businesstripsystem.dto.AccommodationResponse;
 import ru.mirea.businesstripsystem.businesstripsystem.model.Accommodation;
@@ -35,14 +29,9 @@ import ru.mirea.businesstripsystem.businesstripsystem.service.AccommodationServi
 @RestController
 @RequestMapping("/accommodations")
 @RequiredArgsConstructor
-@Tag(name = "Проживание", description = "Бронирование жилья на время командировки")
 public class AccommodationController {
     private final AccommodationService service;
 
-    @Operation(summary = "Получить список проживания")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "200", description = "Список записей", useReturnTypeSchema = true)
     @GetMapping
     public List<AccommodationResponse> list(
             @RequestParam(required = false) @PositiveOrZero Integer limit,
@@ -55,22 +44,11 @@ public class AccommodationController {
                 .toList();
     }
 
-    @Operation(summary = "Найти проживание по ID")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "200", description = "Запись найдена", useReturnTypeSchema = true)
     @GetMapping("/{id}")
     public AccommodationResponse get(@PathVariable @Positive Long id) {
         return AccommodationResponse.from(service.findById(id));
     }
 
-    @Operation(summary = "Добавить проживание")
-    @ApiResponse(responseCode = "201", description = "Запись создана", useReturnTypeSchema = true,
-            headers = @Header(name = "Location", description = "Адрес созданной записи",
-                    schema = @Schema(type = "string")))
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "409", ref = OpenApiConfig.CONFLICT)
     @PostMapping
     public ResponseEntity<AccommodationResponse> create(
             @Valid @RequestBody AccommodationRequest request) {
@@ -87,11 +65,6 @@ public class AccommodationController {
                 .body(response);
     }
 
-    @Operation(summary = "Изменить проживание")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "409", ref = OpenApiConfig.CONFLICT)
-    @ApiResponse(responseCode = "200", description = "Запись обновлена", useReturnTypeSchema = true)
     @PutMapping("/{id}")
     public AccommodationResponse update(
             @PathVariable @Positive Long id, @Valid @RequestBody AccommodationRequest request) {
@@ -107,10 +80,6 @@ public class AccommodationController {
         return AccommodationResponse.from(entity);
     }
 
-    @Operation(summary = "Удалить проживание")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "204", description = "Запись удалена")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable @Positive Long id) {

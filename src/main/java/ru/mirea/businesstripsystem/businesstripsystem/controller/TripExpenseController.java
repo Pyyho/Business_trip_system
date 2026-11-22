@@ -4,11 +4,6 @@ import java.net.URI;
 import java.util.Comparator;
 import java.util.List;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.headers.Header;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -26,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ru.mirea.businesstripsystem.businesstripsystem.config.OpenApiConfig;
 import ru.mirea.businesstripsystem.businesstripsystem.dto.TripExpenseRequest;
 import ru.mirea.businesstripsystem.businesstripsystem.dto.TripExpenseResponse;
 import ru.mirea.businesstripsystem.businesstripsystem.model.TripExpense;
@@ -35,14 +29,9 @@ import ru.mirea.businesstripsystem.businesstripsystem.service.TripExpenseService
 @RestController
 @RequestMapping("/trip-expenses")
 @RequiredArgsConstructor
-@Tag(name = "Расходы", description = "Расходы на согласованные, начатые и завершённые командировки")
 public class TripExpenseController {
     private final TripExpenseService service;
 
-    @Operation(summary = "Получить список расходов")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "200", description = "Список записей", useReturnTypeSchema = true)
     @GetMapping
     public List<TripExpenseResponse> list(
             @RequestParam(required = false) @PositiveOrZero Integer limit,
@@ -55,22 +44,11 @@ public class TripExpenseController {
                 .toList();
     }
 
-    @Operation(summary = "Найти расход по ID")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "200", description = "Запись найдена", useReturnTypeSchema = true)
     @GetMapping("/{id}")
     public TripExpenseResponse get(@PathVariable @Positive Long id) {
         return TripExpenseResponse.from(service.findById(id));
     }
 
-    @Operation(summary = "Добавить расход")
-    @ApiResponse(responseCode = "201", description = "Запись создана", useReturnTypeSchema = true,
-            headers = @Header(name = "Location", description = "Адрес созданной записи",
-                    schema = @Schema(type = "string")))
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "409", ref = OpenApiConfig.CONFLICT)
     @PostMapping
     public ResponseEntity<TripExpenseResponse> create(
             @Valid @RequestBody TripExpenseRequest request) {
@@ -85,11 +63,6 @@ public class TripExpenseController {
         return ResponseEntity.created(URI.create("/trip-expenses/" + response.id())).body(response);
     }
 
-    @Operation(summary = "Изменить расход")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "409", ref = OpenApiConfig.CONFLICT)
-    @ApiResponse(responseCode = "200", description = "Запись обновлена", useReturnTypeSchema = true)
     @PutMapping("/{id}")
     public TripExpenseResponse update(
             @PathVariable @Positive Long id, @Valid @RequestBody TripExpenseRequest request) {
@@ -104,10 +77,6 @@ public class TripExpenseController {
         return TripExpenseResponse.from(entity);
     }
 
-    @Operation(summary = "Удалить расход")
-    @ApiResponse(responseCode = "400", ref = OpenApiConfig.BAD_REQUEST)
-    @ApiResponse(responseCode = "404", ref = OpenApiConfig.NOT_FOUND)
-    @ApiResponse(responseCode = "204", description = "Запись удалена")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable @Positive Long id) {

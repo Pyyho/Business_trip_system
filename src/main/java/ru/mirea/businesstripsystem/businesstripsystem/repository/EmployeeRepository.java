@@ -19,6 +19,22 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
                     """)
     boolean existsByEmail(@Param("email") String email, @Param("excludedId") Long excludedId);
 
+    @Query("select distinct e.department from Employee e order by e.department")
+    List<String> findAllDepartments();
+
+    @Query("""
+            select e from Employee e
+            where exists (
+                select 1 from Accommodation a
+                where a.trip.employee = e and lower(a.hotelName) = lower(:hotelName)
+            )
+            order by e.id
+            """)
+    List<Employee> findByHotelName(@Param("hotelName") String hotelName);
+
     @Query("select e from Employee e where lower(e.department)=lower(:department) order by e.id")
     List<Employee> findByDepartment(@Param("department") String department);
+
+    @Query(" select distinct e from TransportTicket t join t.trip trip join trip.employee e where lower(t.arrivalPlace)=lower(:city) order by e.id ")
+    List<Employee> findByKazan(@Param("city") String city);
 }

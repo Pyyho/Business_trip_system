@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
@@ -44,9 +45,14 @@ public class EmployeeController {
                 .toList();
     }
 
-    @GetMapping("/{id}")
-    public EmployeeResponse get(@PathVariable @Positive Long id) {
-        return EmployeeResponse.from(service.findById(id));
+    // @GetMapping("/{id}")
+   // public EmployeeResponse get(@PathVariable @Positive Long id) {
+     //   return EmployeeResponse.from(service.findById(id));
+  //  }
+
+    @GetMapping("/departaments")
+    public List<String> departments() {
+        return service.findAllDepartments();
     }
 
     @PostMapping
@@ -61,6 +67,18 @@ public class EmployeeController {
             @PathVariable @Positive Long id, @Valid @RequestBody EmployeeRequest request) {
         var entity = service.update(id, request.fullName(), request.email(), request.department());
         return EmployeeResponse.from(entity);
+    }
+
+    @GetMapping("/by-hotel")
+    public List<EmployeeResponse> findByHotelName(@RequestParam @NotBlank String hotelName) {
+        return service.findByHotelName(hotelName).stream()
+                .map(EmployeeResponse::from)
+                .toList();
+    }
+
+    @GetMapping("/kazan")
+    public List<Employee> EmployeeInKazan() {
+        return service.FindByKazan("Казань");
     }
 
     @DeleteMapping("/{id}")

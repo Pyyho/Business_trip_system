@@ -39,6 +39,10 @@ public class EmployeeService {
         return employeeRepository.findAll();
     }
 
+    public List<String> findAllDepartments() {
+        return employeeRepository.findAllDepartments();
+    }
+
     public List<Employee> findByDepartment(String department) {
         return employeeRepository.findByDepartment(normalize(department));
     }
@@ -87,6 +91,13 @@ public class EmployeeService {
         if (employeeRepository.existsByEmail(email, excludedId)) {
             throw new BusinessException("Сотрудник с таким email уже существует.");
         }
+    }
+
+    public List<Employee> findByHotelName(String hotelName) {
+        return employeeRepository.findByHotelName(hotelName.trim());
+    }
+    public List<Employee> FindByKazan(String city) {
+        return employeeRepository.findByKazan(city.trim());
     }
 
     private static String normalize(String value) {

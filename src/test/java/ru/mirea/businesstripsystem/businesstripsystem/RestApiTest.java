@@ -76,6 +76,28 @@ class RestApiTest {
     }
 
     @Test
+    void findEmployeesByHotelName() throws Exception {
+        var trip = trip();
+        accommodations.create(trip.getId(), "Отель Центр", "Улица 1",
+                trip.getStartDate(), trip.getEndDate(), BigDecimal.TEN);
+        accommodations.create(trip.getId(), "Отель Центр", "Улица 2",
+                trip.getStartDate(), trip.getEndDate(), BigDecimal.TEN);
+        employees.create("Пётр Петров", "petr@example.org", "ИТ");
+
+        mvc.perform(get("/employees/by-hotel").param("hotelName", "  ОТЕЛЬ ЦЕНТР  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").value("ivan@example.org"));
+        mvc.perform(get("/employees/by-hotel").param("hotelName", "Другой отель"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+        mvc.perform(get("/employees/by-hotel").param("hotelName", " "))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/employees/by-hotel"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void dtoErrorsContainFields() throws Exception {
         mvc.perform(
                         post("/employees")
